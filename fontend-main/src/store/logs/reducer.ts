@@ -24,14 +24,18 @@ const initialState = {
   isOrderForm: false,
   isLoading: true,
   draft: null,
-  profile: null,
+  temp: [],
 };
 export default function reducer(state = initialState, action: any) {
   switch (action.type) {
-    case logs.SET_PROFILE:
+    case logs.SET_TEMP:
+      const incoming = Array.isArray(action.payload)
+        ? action.payload
+        : [action.payload];
+
       return {
         ...state,
-        profile: action.payload, // thêm key mới vào state nếu chưa có
+        temp: [...state.temp, ...incoming], // add all to temp object.
       };
     case logs.SET_CURRENT_DRAFT:
       return {

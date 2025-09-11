@@ -16,6 +16,15 @@ export interface Log {
     trackingDate: Date,
    
 }
+export interface TempLog{
+  id: string
+  started: Date,
+  ended: Date,
+  hours: string,
+  name: string,
+  region: string,
+  status: string,
+}
 const dateOptions:any = {  year: 'numeric', month: 'short', day: 'numeric' };
 export default function HistoryLogAnt (props: IAppProps) {
     const dispatch = useAppDispatch();
@@ -23,35 +32,83 @@ export default function HistoryLogAnt (props: IAppProps) {
     //get data from redux store
    
     const logsData = useAppSelector(state => state.logs.data);
+    const tempLogs = useAppSelector(state => state.logs.temp);
+    console.log("historyLogAnt");
+    console.log(tempLogs);
+    
 
 
-    const columns: ColumnsType<Log> = [
+    const columns: ColumnsType<TempLog> = [
         {
             title: '#',
             dataIndex: "id",
             render: (item, record, index) => (index +1).toString().padStart(2, "0"),
             
         },
-        {
-            title: 'Tracking Date',
-            dataIndex: 'trackingDate',
-            render: (item, record, index) => new Date(item).toLocaleDateString('en-US',dateOptions),
-            filters: logsData.map((value:any)=> ({value: value.trackingDate, text: new Date(value.trackingDate).toDateString()})),
-            onFilter: (value: any, record) => record.trackingDate === value,
-            width: '30%',
-            sorter: (a:any, b:any) => new Date(a.trackingDate).getTime() - new Date (b.trackingDate).getTime(),
-          },
+        // {
+        //     title: 'Tracking Date',
+        //     dataIndex: 'trackingDate',
+        //     render: (item, record, index) => new Date(item).toLocaleDateString('en-US',dateOptions),
+        //     filters: logsData.map((value:any)=> ({value: value.trackingDate, text: new Date(value.trackingDate).toDateString()})),
+        //     onFilter: (value: any, record) => record.trackingDate === value,
+        //     width: '30%',
+        //     sorter: (a:any, b:any) => new Date(a.trackingDate).getTime() - new Date (b.trackingDate).getTime(),
+        //   },
+        // {
+        //     title: 'Number of Project',
+        //     dataIndex: 'numberOfProjects',
+        //     width: '20%',
+        //     sorter: (a:any, b:any) => a.numberOfProjects  - b.numberOfProjects ,
+        // },
         {
             title: 'Created Date',
-            dataIndex: 'createdAt',
-            width: '30%',
-            render: (item, record, index) => new Date(item).toLocaleDateString('en-US',dateOptions),
+            dataIndex: 'started',
+            width: '15%',
+            render: (item, record, index) => new Date(item).toLocaleDateString("en-US", {
+              day: "2-digit",
+              month: "2-digit",
+              year: "numeric",
+            })
         },
         {
-            title: 'Number of Project',
-            dataIndex: 'numberOfProjects',
-            width: '20%',
-            sorter: (a:any, b:any) => a.numberOfProjects  - b.numberOfProjects ,
+            title: 'Trello Card Name',
+            dataIndex: 'TrelloCardName',
+            width: '30%',
+            render: (item, record, index) => record.name,
+        },
+          {
+            title: 'Region',
+            dataIndex: 'region',
+            width: '15%',
+            render: (item, record, index) => item.toUpperCase(),
+            // filters: logsData.map((value:any)=> ({value: value.trackingDate, text: new Date(value.trackingDate).toDateString()})),
+            //  filters: tempData.map((value:any) => ({value: value.name, text: value.name})),
+            // onFilter: (value: any, record) => record.trackingDate === value,
+            // sorter: (a:any, b:any) => new Date(a.trackingDate).getTime() - new Date (b.trackingDate).getTime(),
+          },
+        {
+            title: 'Status',
+            dataIndex: 'status',
+            width: '15%',
+            render: (item, record, index) => item.toUpperCase(),
+        },
+        {
+            title: 'Started',
+            dataIndex: 'started',
+            width: '10%',
+            render: (item, record, index) => new Date(item).toLocaleTimeString("en-US", {
+                hour: "2-digit",
+                minute: "2-digit",
+              }),
+        },
+        {
+            title: 'Ended',
+            dataIndex: 'ended',
+            width: '10%',
+            render: (item, record, index) => new Date(item).toLocaleTimeString("en-US", {
+                hour: "2-digit",
+                minute: "2-digit",
+              }),
         },
         {
             title: 'Hours',
@@ -80,7 +137,7 @@ export default function HistoryLogAnt (props: IAppProps) {
     };
   return (
     <div>       
-        <Table columns={columns} dataSource={logsData}  pagination={{ pageSize: pagination }} scroll={{ x: 700,}}  onChange={onChange}
+        <Table columns={columns} dataSource={tempLogs}  pagination={{ pageSize: pagination }} scroll={{ x: 700,}}  onChange={onChange}
         rowKey={record=>record.id}
             onRow={(record, rowIndex) => {
                 return {

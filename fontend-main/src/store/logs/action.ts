@@ -4,6 +4,8 @@ import { async } from "@firebase/util";
 import { Logger } from "sass";
 import { values } from "lodash";
 import { isIfStatement, ListFormat } from "typescript";
+import { useState } from "react";
+import { log } from "console";
 // define params in reducer.ts
 export const logs = {
   SEARCH: "SEARCH_PROJECT_NAME",
@@ -22,14 +24,14 @@ export const logs = {
   TOOGLE_SHOW_ORDER_FORM: "TOOGLE_SHOW_ORDER_FORM",
   LOADING: "LOADING",
   SET_CURRENT_DRAFT: "logs/SET_CURRENT_DRAFT",
-  SET_PROFILE: "logs/SET_PROFILE",
+  SET_TEMP: "logs/SET_TEMP",
 };
 
 // ACTION CREATOR
 
 // handle set profile.
-export const setProfile = (payload: { name: string; email: string }) => ({
-  type: logs.SET_PROFILE,
+export const setTemp = (payload: { name: string; email: string }) => ({
+  type: logs.SET_TEMP,
   payload,
 });
 
@@ -91,7 +93,35 @@ export const setCurrent = (payload: any) => (dispatch: any) => {
 export const setTrackingDate = (payload: any) => (dispatch: any) => {
   dispatch({ type: logs.TRACKING_DATE, payload });
 };
-/////add logs
+//add logs
+
+export const handleAddTempLog =
+  (tempPayload: any) => async (dispatch: any, getState: any) => {
+
+    try {
+      const tempRes = tempPayload;
+      console.log(tempRes);
+      
+      dispatch({ type: logs.SET_TEMP, payload: tempRes });
+      dispatch({
+        type: logs.LOG_ALERT,
+        payload: {
+          messenger: "Successfully, thanks for your hard working",
+          code: 200,
+        },
+      });
+    } catch (err) {
+      console.log(err);
+      dispatch({
+        type: logs.LOG_ALERT,
+        payload: {
+          messenger: "Opp! Something seem off please try againn",
+          code: 404,
+        },
+      });
+    }
+  };
+
 export const handleAddLogsAnt =
   (payload: any) => async (dispatch: any, getState: any) => {
     const getLogs = getState(); // get current log from state.
@@ -110,7 +140,7 @@ export const handleAddLogsAnt =
       payload.trackingDate = trackingDate;
       //caculate number of hours, number of project , createdAt for add action async to fontend without load from backend again
       //to sync
-
+      const tempRes = payload;
       const res = await instance.post(`/logs/api/add_log`, payload);
       //set created date
       dispatch({ type: logs.ADD_LOGS, payload: res.data.payload });

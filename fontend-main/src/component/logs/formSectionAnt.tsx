@@ -8,6 +8,7 @@ import {
   setShowOrderForm,
   handleGetOrderSheetList,
   setCurrentDraft,
+  handleAddTempLog,
 } from "../../store/logs/action";
 import debounce from "lodash.debounce";
 import moment from "moment";
@@ -41,6 +42,8 @@ const customizeRenderEmpty = () => (
 export default function FormAnt(props: IAppProps) {
   const dispatch = useAppDispatch();
   const [region, setRegion] = useState<string[]>([]);
+  // add tempRegion state
+  const [tempRegion, setTempRegion] = useState<string>();
   const [userQuery, setUserQuery] = useState("");
 
   ///get orderList form redux store
@@ -52,7 +55,7 @@ export default function FormAnt(props: IAppProps) {
     ['domino-s-us_brands_domino-s-us-ca_042697_7', 5],
     ['domino-s-us_brands_domino-s-us-ca_042560_6', 6]
   ];
-  const tempStatusList = [
+  const tempRegionList = [
     {name: 'EMEA', key: 1},
     {name: 'UKI', key: 2},
     {name: 'NAM', key: 3},
@@ -64,6 +67,22 @@ export default function FormAnt(props: IAppProps) {
     {name: 'INTERNAL', key: 9},
     {name: 'LEAVE', key: 10},
   ];
+
+const tempStatusList = [
+  {name: 'Hero', key: 1},
+  {name: 'Additional Format', key: 2},
+  {name: 'Variation', key: 3},
+  {name: 'WF Client Packaging', key: 4},
+  {name: 'Revision', key: 5},
+  {name: 'Image Generation', key: 6},
+  {name: 'Cutout/Animation', key: 7},
+  {name: 'Ideation', key: 8},
+  {name: 'Creator Scouting', key: 9},
+  {name: 'Creative Guideline', key: 10},
+  {name: 'Shooting/Creating Assets', key: 11},
+];
+
+
   const ordersList = useAppSelector((state) => state.logs.orders);
   const isLoading = useAppSelector((state) => state.logs.isLoading);
   const statusList = useAppSelector((state) => state.status.data);
@@ -120,6 +139,7 @@ export default function FormAnt(props: IAppProps) {
     const trackDate =
     // ưu tiên trackingDate hiện có trong store nếu bạn đang set nơi khác
       (current && (current as any).trackingDate) || now;
+
     var payload: any = {
       id:
         (crypto as any)?.randomUUID?.() ??
@@ -131,17 +151,18 @@ export default function FormAnt(props: IAppProps) {
       trackingDate: trackDate,
     };
     // ++ 
-    // console.log("something hẻer");
+    console.log("something hẻer");
     // console.log(logs);
 
     if (logs) {
       for (var log of logs) {
         var projectName = JSON.parse(log.name);
         log.name = projectName[0];
-        projectName[1] && (log.region = projectName[1]);
+        // projectName[1] && (log.region = projectName[1]);
         projectName[2] && (log.deliverables = projectName[2]);
         projectName[3] && (log.extraDeliverables = projectName[3]);
         projectName[4] && (log.order_type = projectName[4]);
+
         if (log.ended && log.started) {
           var ended = new Date(log.ended.format("YYYY-MM-DD HH:mm:ss"));
           var started = new Date(log.started.format("YYYY-MM-DD HH:mm:ss"));
@@ -153,6 +174,8 @@ export default function FormAnt(props: IAppProps) {
             (started.getHours() + started.getMinutes() / 60)
           ).toFixed(2);
           payload.hours += parseFloat(log.hours);
+        
+
         } else {
           log.ended = "";
           log.started = "";
@@ -168,9 +191,13 @@ export default function FormAnt(props: IAppProps) {
       }
     }
     payload.data = logs;
+    // console.log( payload.data);
+    
     if (action.type.toLowerCase() === "submit") {
+      console.log("true submit");
+      console.log( payload.data);
+      dispatch(handleAddTempLog(payload.data));
       // dispatch(handleAddLogsAnt(payload));
-      dispatch({ type: logs.ADD_LOGS, payload });
     } else {
       payload.id = current.id;
       dispatch(handleUpdateLogsAnt(payload));
@@ -349,6 +376,37 @@ export default function FormAnt(props: IAppProps) {
                 >
                   {() => (
                     <>
+                     {/* region */}
+                      <Form.Item
+                        label={name === 0 && "Region"}
+                        name={[name, "region"]}
+                        {...restField}
+                        dependencies={[["logs", name, "name"]]}
+                        rules={[
+                          {
+                            required:
+                              region[name] !== "internal" &&
+                              region[name] !== "leave" &&
+                              region[name] !== "training",
+                            message: "Please select the region",
+                          },
+                        ]}
+                      >
+                        <Select
+                          disabled={
+                            region[name] === "internal" ||
+                            region[name] === "leave" ||
+                            region[name] === "training"
+                          }
+                        >
+                          {tempRegionList.map((value: any, key: number) => (
+                            <Option value={value.name.toLowerCase()} key={key}>
+                              {value.name}
+                            </Option>
+                          ))}
+                        </Select>
+                      </Form.Item>
+                       {/* status */}
                       <Form.Item
                         label={name === 0 && "Status"}
                         name={[name, "status"]}
@@ -515,7 +573,7 @@ export default function FormAnt(props: IAppProps) {
                           );
                         }}
                       >
-                        {() => (
+                        {/* {() => (
                           <Form.Item
                             label={name === 0 && "Noted:"}
                             name={[name, "note"]}
@@ -526,7 +584,7 @@ export default function FormAnt(props: IAppProps) {
                               disabled={region[name] !== "internal"}
                             />
                           </Form.Item>
-                        )}
+                        )} */}
                       </Form.Item>
                     </>
                   )}
